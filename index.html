@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Laboratório Packet Tracer: Roteador como Servidor DHCP</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; max-width: 900px; margin: 20px auto; padding: 0 20px; }
+        h1, h2, h3 { color: #0056b3; border-bottom: 2px solid #0056b3; padding-bottom: 5px; }
+        h1 { font-size: 2.5em; }
+        h2 { font-size: 2em; margin-top: 40px;}
+        h3 { font-size: 1.5em; border-bottom: 1px solid #ccc; }
+        code { background-color: #eee; border: 1px solid #ddd; padding: 2px 5px; border-radius: 4px; font-family: 'Courier New', Courier, monospace; }
+        pre { background-color: #2d2d2d; color: #ccc; padding: 15px; border-radius: 5px; white-space: pre-wrap; word-wrap: break-word; font-size: 1.1em; }
+        .note { background-color: #e7f3fe; border-left: 6px solid #2196F3; padding: 15px; margin: 20px 0; }
+        .objective { background-color: #e8f5e9; border-left: 6px solid #4CAF50; padding: 15px; margin: 20px 0; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #f2f2f2; font-weight: bold; }
+        ul, ol { padding-left: 20px; }
+        li { margin-bottom: 10px; }
+        img { max-width: 100%; height: auto; border: 1px solid #ccc; border-radius: 5px; display: block; margin: 20px auto; }
+    </style>
+</head>
+<body>
+
+    <h1>Laboratório Packet Tracer: Configuração de Roteador como Servidor DHCP</h1>
+    <p><strong>Curso:</strong> Aperfeiçoamento em Redes de Computadores</p>
+    <p><strong>Instrutor:</strong>Giordano Einstein Dorneles</p>
+
+    <hr>
+
+    <h2>1. Cenário</h2>
+    <p>Em um quartel, existem dois departamentos distintos, o Departamento de Operações (Rede A) e o Departamento de Logística (Rede B). Por segurança e organização, cada departamento está em uma rede IP separada. No entanto, os computadores de ambos os departamentos precisam se comunicar para trocar informações. Além disso, para simplificar a administração da rede, a atribuição de endereços IP aos computadores deve ser automática.</p>
+    <p>Nossa missão é utilizar um roteador Cisco para conectar essas duas redes e configurá-lo para atuar como um servidor DHCP, distribuindo endereços IP de forma automática e correta para cada departamento.</p>
+
+    <div class="objective">
+        <h3>Objetivos de Aprendizagem</h3>
+        <p>Ao final deste laboratório, você será capaz de:</p>
+        <ul>
+            <li>Construir uma topologia de rede simples no Cisco Packet Tracer.</li>
+            <li>Acessar a linha de comando (CLI) de um roteador Cisco.</li>
+            <li>Compreender os modos básicos do Cisco IOS (User EXEC, Privileged EXEC, Global Configuration).</li>
+            <li>Configurar interfaces de roteador com endereços IP e ativá-las.</li>
+            <li>Configurar um roteador Cisco para funcionar como servidor DHCP para múltiplas redes.</li>
+            <li>Verificar a configuração do DHCP e a conectividade entre redes diferentes.</li>
+        </ul>
+    </div>
+
+    <h2>2. Topologia da Rede</h2>
+    <p>A topologia que vamos construir consiste em um roteador, dois switches e quatro computadores (dois para cada rede).</p>
+    <h3>Tabela de Endereçamento:</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Dispositivo</th>
+                <th>Interface</th>
+                <th>Endereço IP</th>
+                <th>Máscara de Sub-rede</th>
+                <th>Gateway Padrão</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td rowspan="2">Roteador (R1)</td>
+                <td>GigabitEthernet0/0</td>
+                <td>192.168.10.1</td>
+                <td>255.255.255.0</td>
+                <td>N/A</td>
+            </tr>
+            <tr>
+                <td>GigabitEthernet0/1</td>
+                <td>192.168.20.1</td>
+                <td>255.255.255.0</td>
+                <td>N/A</td>
+            </tr>
+            <tr>
+                <td>PC-Operações-1</td>
+                <td>Ethernet0</td>
+                <td>DHCP</td>
+                <td>DHCP</td>
+                <td>192.168.10.1</td>
+            </tr>
+            <tr>
+                <td>PC-Operações-2</td>
+                <td>Ethernet0</td>
+                <td>DHCP</td>
+                <td>DHCP</td>
+                <td>192.168.10.1</td>
+            </tr>
+             <tr>
+                <td>PC-Logística-1</td>
+                <td>Ethernet0</td>
+                <td>DHCP</td>
+                <td>DHCP</td>
+                <td>192.168.20.1</td>
+            </tr>
+             <tr>
+                <td>PC-Logística-2</td>
+                <td>Ethernet0</td>
+                <td>DHCP</td>
+                <td>DHCP</td>
+                <td>192.168.20.1</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <hr>
+
+    <h2>Parte 1: Construção da Topologia no Packet Tracer</h2>
+
+    <ol>
+        <li>Abra o Cisco Packet Tracer.</li>
+        <li>No canto inferior esquerdo, selecione "Network Devices" -> "Routers". Adicione um roteador modelo <strong>2911</strong> à área de trabalho.</li>
+        <li>Selecione "Switches". Adicione dois switches modelo <strong>2960</strong> à área de trabalho, um à esquerda e outro à direita do roteador.</li>
+        <li>Selecione "End Devices". Adicione dois PCs abaixo de cada switch.</li>
+        <li>Selecione "Connections" (o ícone de raio).
+            <ul>
+                <li>Use o cabo <strong>Copper Straight-Through</strong> (cabo direto - linha preta contínua).</li>
+                <li>Conecte o PC0 à porta <strong>FastEthernet0/1</strong> do Switch0.</li>
+                <li>Conecte o PC1 à porta <strong>FastEthernet0/2</strong> do Switch0.</li>
+                <li>Conecte a porta <strong>GigabitEthernet0/1</strong> do Switch0 à porta <strong>GigabitEthernet0/0</strong> do Roteador0.</li>
+                <li>Conecte o PC2 à porta <strong>FastEthernet0/1</strong> do Switch1.</li>
+                <li>Conecte o PC3 à porta <strong>FastEthernet0/2</strong> do Switch1.</li>
+                <li>Conecte a porta <strong>GigabitEthernet0/1</strong> do Switch1 à porta <strong>GigabitEthernet0/1</strong> do Roteador0.</li>
+            </ul>
+        </li>
+    </ol>
+    <p>Sua topologia deve se assemelhar à imagem mostrada anteriormente. As luzes de conexão estarão vermelhas ou laranjas. Elas ficarão verdes conforme configurarmos os dispositivos.</p>
+
+    <hr>
+
+    <h2>Parte 2: Introdução ao Cisco IOS</h2>
+    <div class="note">
+        <h4>O que é o Cisco IOS?</h4>
+        <p>O <strong>Cisco Internetwork Operating System (IOS)</strong> é o sistema operacional utilizado pela grande maioria dos roteadores e switches da Cisco. Não é um sistema com interface gráfica como o Windows; interagimos com ele através de uma <strong>Interface de Linha de Comando (CLI - Command-Line Interface)</strong>. Os comandos do IOS nos permitem configurar, gerenciar e solucionar problemas nos equipamentos de rede.</p>
+        <p>Existem diferentes modos de configuração, sendo os principais:</p>
+        <ul>
+            <li><strong>User EXEC Mode (Modo de Usuário):</strong> <code>Router></code> - Nível básico, permite apenas comandos de visualização limitados.</li>
+            <li><strong>Privileged EXEC Mode (Modo Privilegiado):</strong> <code>Router#</code> - Permite acesso a todos os comandos de visualização e testes, além de acesso aos modos de configuração. Entramos nele com o comando <code>enable</code>.</li>
+            <li><strong>Global Configuration Mode (Modo de Configuração Global):</strong> <code>Router(config)#</code> - É onde realizamos as configurações que afetam o dispositivo como um todo. Entramos nele com o comando <code>configure terminal</code> a partir do modo privilegiado.</li>
+        </ul>
+    </div>
+
+    <h2>Parte 3: Configuração do Roteador (R1)</h2>
+
+    <p>Nesta etapa, vamos configurar o roteador para ser o gateway das duas redes e o servidor DHCP.</p>
+
+    <h4>Etapa 1: Acessar a CLI e Configurações Iniciais</h4>
+    <ol>
+        <li>Clique no Roteador0 no Packet Tracer.</li>
+        <li>Vá para a aba <strong>CLI</strong>.</li>
+        <li>Você verá uma pergunta: <code>Would you like to enter the initial configuration dialog? [yes/no]:</code>. Digite <strong>no</strong> e pressione Enter.</li>
+        <li>Pressione Enter novamente para chegar ao prompt <code>Router></code>.</li>
+    </ol>
+
+    <h4>Etapa 2: Entrar no Modo de Configuração Global</h4>
+    <p>Vamos navegar pelos modos do IOS para chegar onde podemos fazer as configurações.</p>
+    <pre>
+Router> <strong>enable</strong>
+Router# <strong>configure terminal</strong>
+Enter configuration commands, one per line.  End with CNTL/Z.
+Router(config)#
+    </pre>
+
+    <h4>Etapa 3: Configurar a Interface para a Rede 192.168.10.0/24</h4>
+    <p>Vamos configurar a interface <code>GigabitEthernet0/0</code>, que está conectada à rede do Departamento de Operações.</p>
+    <pre>
+Router(config)# <strong>interface GigabitEthernet0/0</strong>       ! Acessa as configurações da interface
+Router(config-if)# <strong>ip address 192.168.10.1 255.255.255.0</strong>  ! Define o endereço IP e a máscara
+Router(config-if)# <strong>description Rede-Operacoes</strong>         ! (Opcional) Adiciona uma descrição à interface
+Router(config-if)# <strong>no shutdown</strong>                      ! Ativa a interface. Você verá uma mensagem de log
+Router(config-if)# <strong>exit</strong>                           ! Retorna ao modo de configuração global
+    </pre>
+
+    <h4>Etapa 4: Configurar a Interface para a Rede 192.168.20.0/24</h4>
+    <p>Agora, faremos o mesmo para a interface <code>GigabitEthernet0/1</code>, conectada à rede do Departamento de Logística.</p>
+    <pre>
+Router(config)# <strong>interface GigabitEthernet0/1</strong>
+Router(config-if)# <strong>ip address 192.168.20.1 255.255.255.0</strong>
+Router(config-if)# <strong>description Rede-Logistica</strong>
+Router(config-if)# <strong>no shutdown</strong>
+Router(config-if)# <strong>exit</strong>
+    </pre>
+    <p>Neste momento, as luzes de link no Packet Tracer para as conexões do roteador devem ficar verdes.</p>
+
+    <h4>Etapa 5: Configurar o Serviço DHCP</h4>
+    <p>Agora vem a parte principal: criar os "pools" de DHCP. Um pool é um conjunto de endereços IP que o roteador pode distribuir para uma rede específica.</p>
+    <p>Primeiro, vamos excluir os endereços dos gateways dos pools para que o roteador nunca os distribua a um PC por engano.</p>
+    <pre>
+Router(config)# <strong>ip dhcp excluded-address 192.168.10.1</strong>
+Router(config)# <strong>ip dhcp excluded-address 192.168.20.1</strong>
+    </pre>
+
+    <p>Agora, vamos criar o pool para a rede de Operações (192.168.10.0).</p>
+    <pre>
+Router(config)# <strong>ip dhcp pool POOL_OPERACOES</strong>        ! Cria um pool de DHCP com um nome
+Router(dhcp-config)# <strong>network 192.168.10.0 255.255.255.0</strong> ! Informa qual rede este pool atenderá
+Router(dhcp-config)# <strong>default-router 192.168.10.1</strong>      ! Informa qual é o gateway padrão para os clientes
+Router(dhcp-config)# <strong>dns-server 8.8.8.8</strong>               ! (Opcional) Informa um servidor DNS (usamos o do Google como exemplo)
+Router(dhcp-config)# <strong>exit</strong>
+    </pre>
+
+    <p>E agora, o pool para a rede de Logística (192.168.20.0).</p>
+    <pre>
+Router(config)# <strong>ip dhcp pool POOL_LOGISTICA</strong>
+Router(dhcp-config)# <strong>network 192.168.20.0 255.255.255.0</strong>
+Router(dhcp-config)# <strong>default-router 192.168.20.1</strong>
+Router(dhcp-config)# <strong>dns-server 8.8.8.8</strong>
+Router(dhcp-config)# <strong>exit</strong>
+    </pre>
+
+    <h4>Etapa 6: Salvar a Configuração</h4>
+    <p>Para que as configurações não se percam se o roteador for reiniciado, precisamos salvá-las.</p>
+    <pre>
+Router(config)# <strong>end</strong>
+Router# <strong>copy running-config startup-config</strong>
+Destination filename [startup-config]?  ! Pressione Enter para confirmar
+Building configuration...
+[OK]
+Router#
+    </pre>
+
+    <hr>
+
+    <h2>Parte 4: Verificação da Conectividade</h2>
+    <p>A configuração está pronta. Agora vamos verificar se os PCs recebem os endereços IP corretamente e se as redes conseguem se comunicar.</p>
+
+    <h4>Etapa 1: Configurar os PCs para receberem IP via DHCP</h4>
+    <ol>
+        <li>Clique no PC0 (rede de Operações).</li>
+        <li>Vá para a aba <strong>Desktop</strong> -> <strong>IP Configuration</strong>.</li>
+        <li>Marque a opção <strong>DHCP</strong>.</li>
+        <li>Aguarde alguns segundos. Você deve ver uma mensagem "DHCP request successful." e os campos de IP, Máscara e Gateway serão preenchidos automaticamente. O IP deve ser algo como <code>192.168.10.2</code>.</li>
+        <li><strong>Repita este processo para todos os outros 3 PCs</strong>. Verifique se os PCs da rede de Operações (PC0 e PC1) recebem IPs na faixa <code>192.168.10.x</code> e os PCs da rede de Logística (PC2 e PC3) recebem IPs na faixa <code>192.168.20.x</code>.</li>
+    </ol>
+
+    <h4>Etapa 2: Testar a Comunicação com o Comando Ping</h4>
+    <div class="note">
+        <p>O comando <code>ping</code> envia um pequeno pacote de dados para um endereço IP de destino e aguarda uma resposta. É a ferramenta mais fundamental para testar a conectividade de rede.</p>
+    </div>
+    <ol>
+        <li>Clique no PC0. Vá para a aba <strong>Desktop</strong> -> <strong>Command Prompt</strong>.</li>
+        <li><strong>Teste a comunicação com o gateway:</strong>
+            <pre>ping 192.168.10.1</pre>
+            <p>Você deve receber 4 respostas (Reply from...).</p>
+        </li>
+        <li><strong>Teste a comunicação com um PC na mesma rede:</strong> (Assumindo que o PC1 recebeu o IP 192.168.10.3)
+            <pre>ping 192.168.10.3</pre>
+            <p>Você também deve receber 4 respostas.</p>
+        </li>
+        <li><strong>Teste a comunicação com um PC na outra rede (o teste mais importante):</strong> (Assumindo que o PC2 recebeu o IP 192.168.20.2)
+            <pre>ping 192.168.20.2</pre>
+            <p>O primeiro pacote pode falhar ("Request timed out.") enquanto a rede "descobre" o caminho, mas os pacotes seguintes devem ter sucesso. Se você executar o comando novamente, todos os 4 devem ter sucesso.</p>
+        </li>
+    </ol>
+    <p>Se você conseguiu "pingar" um PC da rede de Logística a partir de um PC da rede de Operações, o laboratório foi um sucesso! O roteador está encaminhando os pacotes entre as duas redes.</p>
+    
+    <hr>
+    
+    <h2>Parte 5: Comandos de Verificação no Roteador</h2>
+    <p>Existem comandos úteis no roteador para verificar o que configuramos. Acesse a CLI do roteador novamente e, no modo privilegiado (<code>Router#</code>), execute os seguintes comandos:</p>
+    
+    <ul>
+        <li><strong><code>show ip interface brief</code></strong>: Mostra um resumo do estado das interfaces, seus IPs e se estão ativas ("Status" e "Protocol" devem estar "up").</li>
+        <li><strong><code>show running-config</code></strong>: Exibe toda a configuração que está atualmente em execução na memória do roteador.</li>
+        <li><strong><code>show ip dhcp binding</code></strong>: Mostra quais endereços IP o servidor DHCP já distribuiu e para qual dispositivo (identificado pelo endereço MAC).</li>
+        <li><strong><code>show ip dhcp pool</code></strong>: Exibe informações detalhadas sobre os pools de DHCP que foram criados.</li>
+    </ul>
+
+    <hr>
+    
+    <h2>Conclusão</h2>
+    <p>Parabéns! Você configurou com sucesso um roteador Cisco 2911 para conectar duas redes distintas. Além disso, você transformou o roteador em um servidor DHCP, permitindo que os computadores em ambas as redes obtenham suas configurações de IP de forma automática. Este é um cenário fundamental e muito comum em redes de pequeno e médio porte.</p>
+
+</body>
+</html>
